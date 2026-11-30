@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+{% block title %}What-If Risk Simulator — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container-wide">
+  <div class="banner green">
+    <span class="badge">FEATURE 2: COUNTERFACTUAL SANDBOX</span>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <h2>What-If Cardiovascular Risk Simulator</h2>
+        <p>Adjust hypothetical health metrics to test mathematical model sensitivity without modifying your actual medical record.</p>
+      </div>
+      <a href="{{ url_for('digital_twin') }}" class="pill-btn" style="background:white;">&larr; Return to Digital Twin</a>
+    </div>
+  </div>
+
+  {% if not latest %}
+  <div class="alert alert-info">You need at least one completed assessment before running simulations.
+    <a href="{{ url_for('home_screening') }}" style="font-weight:600;">Start a Home Screening &rarr;</a></div>
+  {% else %}
+  <div class="alert alert-info">
+    <strong>Scientific Integrity: "Model-Estimated Scenario."</strong> This sandbox demonstrates the
+    <strong>mathematical sensitivity</strong> of the classification algorithm under hypothetical parameter
+    adjustments. It does <u>not</u> assert clinical causation or claim "If you lose X kg, your actual
+    cardiovascular risk will drop by Y%." Your verified patient record remains unaltered in the database.
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Adjust Hypothetical Parameters <span class="pill-btn ghost" style="float:right; padding:3px 10px; font-size:0.7rem;">INTERACTIVE SLIDERS</span></h3>
+
+      <div class="slider-group">
+        <label>Body Weight <span class="slider-value" id="weightVal">{{ latest.input_snapshot.weight or 70 }} KG</span></label>
+        <input type="range" id="weightSlider" min="40" max="150" value="{{ latest.input_snapshot.weight or 70 }}">
+        <div class="field-hint">Varying body weight dynamically shifts the calculated BMI.</div>
+      </div>
+
+      <div class="slider-group">
+        <label>Systolic Blood Pressure <span class="slider-value" id="bpVal">{{ latest.input_snapshot.ap_hi or latest.input_snapshot.trestbps or 120 }} MMHG</span></label>
+        <input type="range" id="bpSlider" min="90" max="200" value="{{ latest.input_snapshot.ap_hi or latest.input_snapshot.trestbps or 120 }}">
+        <div class="field-hint">Resting upper arterial pressure.</div>
+      </div>
+
+      <div class="slider-group">
+        <label>Nightly Sleep Duration <span class="slider-value" id="sleepVal">7.0 HRS</span></label>
+        <input type="range" id="sleepSlider" min="3" max="10" step="0.5" value="7">
+        <div class="field-hint">Chronobiological sleep duration.</div>
+      </div>
+
+      <div class="field" style="margin-top:20px;">
+        <label>Smoking Status</label>
+        <div class="toggle-row">
+          <div class="toggle-btn active" id="smokeNo">Non-Smoker</div>
+          <div class="toggle-btn" id="smokeYes">Active Smoker</div>
+        </div>
+      </div>
+      <div class="field">
+        <label>Physical Activity Level</label>
+        <div class="toggle-row">
+          <div class="toggle-btn active" id="activeYes">Regular Exercise (&ge;150 min/wk)</div>
+          <div class="toggle-btn" id="activeNo">Sedentary</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <span class="pill-btn ghost" style="font-size:0.7rem;">BASELINE CHECKUP REFERENCE</span>
+        <span style="float:right; font-size:0.75rem; color:var(--text-muted);">Assessment ID #{{ latest.id }}</span>
+        <div class="score-number" style="margin-top:10px;">{{ latest.calibrated_score }}%</div>
+        <div class="metric-sub">Baseline Risk Score</div>
+        <span class="risk-badge {{ latest.risk_category }}">{{ latest.risk_category }}</span>
+      </div>
+
+      <div class="card" style="border:2px solid var(--accent-blue);">
+        <span class="pill-btn ghost" style="font-size:0.7rem;">SIMULATED SCENARIO OUTCOME</span>
+        <span id="deltaTag" style="float:right; font-size:0.75rem; color:var(--text-muted);">0.0% DELTA VS BASELINE</span>
+        <div class="score-number" id="simScore" style="margin-top:10px;">{{ latest.calibrated_score }}%</div>
+        <div class="metric-sub">Simulated Calibrated Risk Score</div>
+        <span class="risk-badge {{ latest.risk_category }}" id="simBadge">{{ latest.risk_category }}</span>
+        <hr style="border:none; border-top:1px solid var(--border-light); margin:14px 0;">
+        <p style="font-size:0.8rem; color:var(--text-muted); margin:0;">
+          <strong>Dynamic Sensitivity Engine:</strong> Adjusting hypothetical parameters recalculates feature
+          contributions in real time over the ephemeral counterfactual vector via /api/simulate.
+        </p>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if latest %}
+<script>
+  initSimulator({{ latest.calibrated_score }}, "{{ latest.risk_category }}");
+</script>
+{% endif %}
+{% endblock %}

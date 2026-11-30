@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% block title %}Methodology & Benchmarks — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container-wide">
+  <span class="eyebrow-pill">SCIENTIFIC TRANSPARENCY &amp; VIVA DEFENSE</span>
+  <h1 class="page-title">Methodology, Dataset Mapping &amp; Empirical Benchmarks</h1>
+  <p class="page-subtitle">Comprehensive technical breakdown of datasets, dual-engine ML pipelines, probability calibration, and feature attribution.</p>
+
+  <div class="alert alert-info">
+    <strong>Scientific Responsibility &amp; System Positioning:</strong> HeartGuard AI is positioned strictly as an
+    "AI-powered personalized cardiovascular risk assessment and early-warning platform." It is developed for academic
+    demonstration and research purposes and is <strong>not</strong> an FDA-cleared diagnostic device. It does not
+    diagnose medical conditions, replace professional medical consultation, or prescribe medications.
+  </div>
+
+  <div class="card">
+    <h3>Feature-to-Dataset Architectural Compatibility</h3>
+    <p class="card-sub">Transparent distinction between features learned by the ML models vs handled by the Clinical Risk Enhancer layer.</p>
+    <table class="data-table">
+      <thead><tr><th>Application Feature</th><th>Dataset Feature</th><th>Available in Training Data?</th><th>Used in Core ML?</th><th>Architectural Layer</th></tr></thead>
+      <tbody>
+        <tr><td>Age &amp; Biological Sex</td><td><code>age, sex/gender</code></td><td><span class="risk-badge LOW">YES (BOTH)</span></td><td><span class="risk-badge LOW">YES</span></td><td>Core Preprocessing Pipeline</td></tr>
+        <tr><td>Height &amp; Weight (BMI)</td><td><code>height, weight</code></td><td><span class="risk-badge LOW">YES (HOME)</span></td><td><span class="risk-badge LOW">YES</span></td><td>Standardized Continuous Matrix</td></tr>
+        <tr><td>Blood Pressure (Sys/Dia)</td><td><code>ap_hi, ap_lo / trestbps</code></td><td><span class="risk-badge LOW">YES (BOTH)</span></td><td><span class="risk-badge LOW">YES</span></td><td>RobustScaler Transformation</td></tr>
+        <tr><td>Smoking, Alcohol, Activity</td><td><code>smoke, alco, active</code></td><td><span class="risk-badge LOW">YES (HOME)</span></td><td><span class="risk-badge LOW">YES</span></td><td>Categorical/Binary Encoding</td></tr>
+        <tr><td>Lipid Panel (Cholesterol)</td><td><code>chol (mg/dL)</code></td><td><span class="risk-badge LOW">YES (CLINICAL)</span></td><td><span class="risk-badge LOW">YES</span></td><td>Clinical Diagnostic Ensemble</td></tr>
+        <tr><td>Resting ECG &amp; ST Depression</td><td><code>restecg, oldpeak</code></td><td><span class="risk-badge LOW">YES (CLINICAL)</span></td><td><span class="risk-badge LOW">YES</span></td><td>Clinical Diagnostic Ensemble</td></tr>
+        <tr><td>Family History of Premature CVD</td><td><em>Not present in UCI/Kaggle</em></td><td><span class="risk-badge HIGH">NO (MISSING)</span></td><td><span class="risk-badge HIGH">NO</span></td><td>Clinical Risk Enhancer Layer (ACC/AHA Guidelines)</td></tr>
+        <tr><td>Psychosocial Stress &amp; Sleep</td><td><em>Partial (self-reported proxy)</em></td><td><span class="risk-badge MODERATE">PARTIAL</span></td><td><span class="risk-badge MODERATE">HOME (soft modifier)</span></td><td>Lifestyle &amp; Chronobiological Modifier Layer</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <h3>Empirical Benchmark: 6 Classification Algorithms</h3>
+    <p class="card-sub">Evaluated via 5-Fold Stratified Cross-Validation on held-out test data. Prioritizes Recall/Sensitivity to prevent dangerous False Negatives.</p>
+    <div class="alert alert-info">
+      This table preserves the metrics from the existing saved-model training runs. For an on-demand comparison that
+      also trains Gaussian Naive Bayes, open the <a href="{{ url_for('aiml_hub') }}#model-comparison" style="font-weight:600;">interactive classification and model-comparison lab</a>.
+    </div>
+
+    <h4 style="color:var(--maroon); margin-top:20px;">Clinical Mode Model Comparison (UCI Multicenter Benchmark)</h4>
+    <table class="data-table">
+      <thead><tr><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall/Sensitivity</th><th>Specificity</th><th>F1</th><th>F2</th><th>ROC-AUC</th><th>Brier Score</th></tr></thead>
+      <tbody>
+        {% for name, m in clin_meta.all_models.items() %}
+        <tr class="{{ 'winner-row' if name == clin_meta.winner }}">
+          <td>{{ '🏆 ' if name == clin_meta.winner }}{{ name }}</td>
+          <td>{{ (m.accuracy*100)|round(1) }}%</td>
+          <td>{{ (m.precision*100)|round(1) }}%</td>
+          <td><strong>{{ (m.recall*100)|round(1) }}%</strong></td>
+          <td>{{ (m.specificity*100)|round(1) }}%</td>
+          <td>{{ m.f1 }}</td>
+          <td>{{ m.f2 }}</td>
+          <td>{{ m.roc_auc }}</td>
+          <td>{{ m.brier }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <h4 style="color:var(--navy); margin-top:28px;">Home Mode Model Comparison (Non-Invasive Lifestyle &amp; Hemodynamic Benchmark)</h4>
+    <table class="data-table">
+      <thead><tr><th>Algorithm</th><th>Accuracy</th><th>Precision</th><th>Recall/Sensitivity</th><th>Specificity</th><th>F1</th><th>F2</th><th>ROC-AUC</th><th>Brier Score</th></tr></thead>
+      <tbody>
+        {% for name, m in home_meta.all_models.items() %}
+        <tr class="{{ 'winner-row' if name == home_meta.winner }}">
+          <td>{{ '🏆 ' if name == home_meta.winner }}{{ name }}</td>
+          <td>{{ (m.accuracy*100)|round(1) }}%</td>
+          <td>{{ (m.precision*100)|round(1) }}%</td>
+          <td><strong>{{ (m.recall*100)|round(1) }}%</strong></td>
+          <td>{{ (m.specificity*100)|round(1) }}%</td>
+          <td>{{ m.f1 }}</td>
+          <td>{{ m.f2 }}</td>
+          <td>{{ m.roc_auc }}</td>
+          <td>{{ m.brier }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <p style="font-size:0.8rem; color:var(--text-muted); margin-top:14px;">
+      Winners are selected by F2 score first (which weights recall 2&times; more heavily than precision &mdash;
+      appropriate for a health screening context where false negatives are more costly than false positives),
+      then ROC-AUC as a tie-breaker. Model probabilities are Platt-scaled (sigmoid calibration) before being
+      surfaced as a percentage risk score.
+    </p>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Dataset Provenance</h3>
+      <p><strong>Clinical Mode:</strong> {{ clin_meta.dataset_info.name }}. {{ clin_meta.dataset_info.n_instances_raw }}
+        raw instances across {{ clin_meta.dataset_info.centers|join(', ') }}. {{ clin_meta.dataset_info.n_instances_used }} used after cleaning.</p>
+      <p><strong>Home Mode:</strong> {{ home_meta.dataset_info.name }}. {{ home_meta.dataset_info.n_instances_raw }}
+        raw records, {{ home_meta.dataset_info.n_instances_after_cleaning }} after removing physiologically
+        implausible rows, {{ home_meta.dataset_info.n_instances_used_for_training }} used in the reported
+        stratified training run.</p>
+    </div>
+    <div class="card">
+      <h3>Explainability Approach</h3>
+      <p>SHAP (SHapley Additive exPlanations) is applied to the winning calibrated base estimator per engine.
+        Tree-based winners use <code>TreeExplainer</code>; linear/kernel-based winners fall back to
+        <code>KernelExplainer</code> against a synthetic background distribution. The top contributing
+        features per prediction are surfaced in plain language on the result page.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

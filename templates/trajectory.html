@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Risk Trajectory — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container-wide">
+  <div class="banner purple">
+    <span class="badge">FEATURE 3: LONGITUDINAL ANALYTICS</span>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <h2>Longitudinal Risk Trajectory Timeline</h2>
+        <p>Track how your model-estimated cardiovascular risk profile shifts over months and interventions.</p>
+      </div>
+      <a href="{{ url_for('home_screening') }}" class="pill-btn" style="background:white;">+ Record New Checkup</a>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Risk Progression &amp; Hemodynamic Curves <span class="pill-btn ghost" style="float:right; padding:3px 10px; font-size:0.7rem;">CHART.JS MULTI-AXIS ENGINE</span></h3>
+    <p class="card-sub">Primary Y-Axis: Calibrated Risk Score (0&ndash;100%); Secondary Y-Axis: Systolic BP (mmHg).</p>
+    {% if assessments|length > 0 %}
+    <div class="chart-wrap"><canvas id="trajectoryChart"></canvas></div>
+    {% else %}
+    <p style="color:var(--text-muted); text-align:center; padding:40px 0;">No assessments recorded yet.</p>
+    {% endif %}
+    <p style="font-size:0.78rem; color:var(--text-muted); margin-top:14px;">
+      <strong>Scientific Integrity Note:</strong> Shifts in model output over time reflect adjustments under updated
+      physiological measurements. They should <u>not</u> be claimed as definitive proof of biological disease progression or regression.
+    </p>
+  </div>
+
+  <div class="card">
+    <h3>Audit Log: What Changed Between Assessments? <span class="pill-btn ghost" style="float:right; padding:3px 10px; font-size:0.7rem;">CHANGE DETECTION ENGINE</span></h3>
+    <p class="card-sub">Identifies specific lifestyle, weight, and blood pressure changes across consecutive visits.</p>
+    {% for entry in audit %}
+    <div style="border-top:1px solid var(--border-light); padding-top:16px; margin-top:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <div>
+          <strong>Delta Comparison: {{ entry.from_date.strftime('%b %d, %Y') }} &rarr; {{ entry.to_date.strftime('%b %d, %Y') }}</strong>
+        </div>
+        <span class="risk-badge {{ 'HIGH' if entry.delta > 0 else 'LOW' }}">{{ '+' if entry.delta > 0 else '' }}{{ entry.delta }}% DELTA</span>
+      </div>
+      <div class="diff-grid">
+        {% for key, (old, new) in entry.diffs.items() %}
+        <div class="diff-item">
+          <div class="diff-label">{{ key.replace('_', ' ') }}</div>
+          <div class="diff-value">{{ old }} &rarr; {{ new }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--text-muted);">Record at least two assessments to see a change audit.</p>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const chartData = {{ chart_data | tojson }};
+  if (chartData.labels.length > 0) {
+    renderTrajectoryChart('trajectoryChart', chartData);
+  }
+</script>
+{% endblock %}

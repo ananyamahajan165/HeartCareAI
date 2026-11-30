@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Risk Assessment Result — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container">
+  <span class="eyebrow-pill">{{ 'HOME' if a.mode == 'home' else 'CLINICAL' }} MODE ASSESSMENT</span>
+  <h1 class="page-title">Cardiovascular Risk Assessment</h1>
+  <p class="page-subtitle">Assessed on {{ a.timestamp.strftime('%b %d, %Y at %H:%M') }} using {{ a.model_name }}
+    (HeartGuard-{{ 'Home' if a.mode == 'home' else 'Clinical' }} Calibrated Classifier).</p>
+
+  <div class="grid-2">
+    <div class="card score-display">
+      <div class="metric-label" style="margin-bottom:8px;">MODEL-ESTIMATED RISK SCORE</div>
+      <div class="score-number">{{ a.calibrated_score }}%</div>
+      <span class="risk-badge {{ a.risk_category }}">{{ a.risk_category }} RISK</span>
+      {% if a.input_snapshot.family_history_bump_pct %}
+      <div class="field-hint" style="margin-top:10px;">Includes +{{ a.input_snapshot.family_history_bump_pct }}pp from
+        the Family History Enhancer Layer (ACC/AHA guideline-based, applied outside the ML model).</div>
+      {% endif %}
+    </div>
+    <div class="card">
+      <h3>Why did the model produce this result?</h3>
+      <p class="card-sub">Top contributing factors, computed via SHAP on the calibrated classifier.</p>
+      {% for f in a.shap_top_factors %}
+      <div style="display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid var(--border-light);">
+        <span>{{ f.feature }}</span>
+        <span style="font-weight:600; color: {{ '#dc2626' if f.direction=='increases' else '#16a34a' }};">
+          {{ f.direction }} risk
+        </span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Your Current Profile</h3>
+    <div class="grid-4">
+      {% for key, val in a.input_snapshot.items() %}
+        {% if key not in ['family_history_bump_pct', 'bp_estimated'] %}
+        <div class="diff-item">
+          <div class="diff-label">{{ key.replace('_', ' ') }}</div>
+          <div class="diff-value">{{ val }}</div>
+        </div>
+        {% endif %}
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Recommended Next Steps</h3>
+    <ul style="padding-left:20px; color:var(--text-dark);">
+      {% if a.risk_category == 'HIGH' %}
+      <li>Consider discussing this result with a licensed physician or cardiologist.</li>
+      <li>Ask about a formal lipid panel and blood pressure evaluation if you haven't had one recently.</li>
+      {% elif a.risk_category == 'MODERATE' %}
+      <li>Consider scheduling a routine check-up to discuss blood pressure and cholesterol.</li>
+      <li>Lifestyle factors like physical activity and smoking status meaningfully affect this model's output.</li>
+      {% else %}
+      <li>Your model-estimated risk is currently low. Continue monitoring periodically.</li>
+      {% endif %}
+      <li>Try the <a href="{{ url_for('simulator') }}" style="color:var(--accent-blue); font-weight:600;">What-If Simulator</a> to see how lifestyle changes affect the model's output.</li>
+    </ul>
+  </div>
+
+  <div class="disclaimer-box">
+    This is a model-estimated risk score from an academic AI prototype, not a medical diagnosis.
+    It does not replace professional medical consultation, laboratory testing, or physician judgment.
+  </div>
+
+  <div class="btn-row" style="justify-content:flex-start;">
+    <a href="{{ url_for('digital_twin') }}" class="btn btn-primary">View Digital Twin</a>
+    <a href="{{ url_for('trajectory') }}" class="btn btn-outline">View Trajectory</a>
+  </div>
+</div>
+{% endblock %}

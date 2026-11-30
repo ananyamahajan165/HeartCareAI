@@ -1,0 +1,143 @@
+{
+  "winner": "Support Vector Machine",
+  "final_calibrated_metrics": {
+    "accuracy": 0.8261,
+    "precision": 0.8125,
+    "recall": 0.8922,
+    "specificity": 0.7439,
+    "f1": 0.8505,
+    "f2": 0.875,
+    "roc_auc": 0.9066,
+    "brier": 0.1207
+  },
+  "all_models": {
+    "Logistic Regression": {
+      "accuracy": 0.8207,
+      "precision": 0.835,
+      "recall": 0.8431,
+      "specificity": 0.7927,
+      "f1": 0.839,
+      "f2": 0.8415,
+      "roc_auc": 0.8925,
+      "brier": 0.1302
+    },
+    "Decision Tree": {
+      "accuracy": 0.7826,
+      "precision": 0.7981,
+      "recall": 0.8137,
+      "specificity": 0.7439,
+      "f1": 0.8058,
+      "f2": 0.8105,
+      "roc_auc": 0.8246,
+      "brier": 0.1636
+    },
+    "Random Forest": {
+      "accuracy": 0.8261,
+      "precision": 0.8182,
+      "recall": 0.8824,
+      "specificity": 0.7561,
+      "f1": 0.8491,
+      "f2": 0.8687,
+      "roc_auc": 0.9258,
+      "brier": 0.1161
+    },
+    "Support Vector Machine": {
+      "accuracy": 0.8315,
+      "precision": 0.8257,
+      "recall": 0.8824,
+      "specificity": 0.7683,
+      "f1": 0.8531,
+      "f2": 0.8704,
+      "roc_auc": 0.9019,
+      "brier": 0.1213
+    },
+    "K-Nearest Neighbors": {
+      "accuracy": 0.8478,
+      "precision": 0.8776,
+      "recall": 0.8431,
+      "specificity": 0.8537,
+      "f1": 0.86,
+      "f2": 0.8498,
+      "roc_auc": 0.9021,
+      "brier": 0.1221
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.8315,
+      "precision": 0.8318,
+      "recall": 0.8725,
+      "specificity": 0.7805,
+      "f1": 0.8517,
+      "f2": 0.8641,
+      "roc_auc": 0.8948,
+      "brier": 0.1242
+    }
+  },
+  "feature_cols": [
+    "age",
+    "sex",
+    "cp",
+    "trestbps",
+    "chol",
+    "fbs",
+    "restecg",
+    "thalch",
+    "exang",
+    "oldpeak",
+    "slope",
+    "ca",
+    "thal"
+  ],
+  "friendly_names": {
+    "age": "Age",
+    "sex": "Biological sex",
+    "cp": "Chest pain type",
+    "trestbps": "Resting blood pressure",
+    "chol": "Serum cholesterol",
+    "fbs": "Fasting blood sugar > 120 mg/dL",
+    "restecg": "Resting ECG result",
+    "thalch": "Maximum heart rate achieved",
+    "exang": "Exercise-induced angina",
+    "oldpeak": "ST depression (exercise vs rest)",
+    "slope": "Slope of peak exercise ST segment",
+    "ca": "Major vessels colored by fluoroscopy",
+    "thal": "Thalassemia perfusion result"
+  },
+  "encoders": {
+    "sex": {
+      "Female": 0,
+      "Male": 1
+    },
+    "cp": {
+      "asymptomatic": 0,
+      "atypical angina": 1,
+      "non-anginal": 2,
+      "typical angina": 3
+    },
+    "restecg": {
+      "lv hypertrophy": 0,
+      "normal": 1,
+      "st-t abnormality": 2
+    },
+    "slope": {
+      "downsloping": 0,
+      "flat": 1,
+      "upsloping": 2
+    },
+    "thal": {
+      "fixed defect": 0,
+      "normal": 1,
+      "reversable defect": 2
+    }
+  },
+  "dataset_info": {
+    "name": "UCI Heart Disease (Cleveland + Hungary + Switzerland + VA Long Beach)",
+    "n_instances_raw": 920,
+    "n_instances_used": 920,
+    "centers": [
+      "Cleveland",
+      "Hungary",
+      "Switzerland",
+      "VA Long Beach"
+    ]
+  }
+}

@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Clinical Report Assessment — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="banner maroon">
+    <span class="badge">MODE B: DIAGNOSTIC BIOMARKERS</span>
+    <h2>Clinical Report Assessment</h2>
+    <p>For users with recent medical or cardiology laboratory reports. Integrates serum lipid profiles,
+      electrocardiography, and exercise stress test parameters.</p>
+  </div>
+
+  <div class="step-indicator">
+    <div class="step active" data-step="1"><span class="num">1</span>Patient</div>
+    <div class="divider"></div>
+    <div class="step" data-step="2"><span class="num">2</span>Blood Lipids</div>
+    <div class="divider"></div>
+    <div class="step" data-step="3"><span class="num">3</span>ECG &amp; Stress</div>
+  </div>
+
+  <form method="POST" id="clinicalForm">
+    <div class="card form-step active" data-step="1">
+      <h3>Patient Baseline</h3>
+      <div class="field-row">
+        <div class="field">
+          <label>Patient Age (Years)</label>
+          <input type="number" name="age" min="1" max="120" required>
+        </div>
+        <div class="field">
+          <label>Biological Sex</label>
+          <select name="sex">
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-step" data-step="2">
+      <h3>Blood Lipids &amp; Arterial Pressure</h3>
+      <div class="field-row">
+        <div class="field">
+          <label>Resting Blood Pressure (trestbps, mmHg)</label>
+          <input type="number" name="trestbps" min="70" max="250" required>
+          <div class="field-hint">Systolic blood pressure upon admission.</div>
+        </div>
+        <div class="field">
+          <label>Serum Cholesterol (chol, mg/dL)</label>
+          <input type="number" name="chol" min="100" max="600" required>
+          <div class="field-hint">Fasting total serum cholesterol level.</div>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Fasting Blood Sugar &gt; 120 mg/dL (fbs)</label>
+          <select name="fbs">
+            <option value="normal">Normal (&le;120 mg/dL)</option>
+            <option value="high">High (&gt;120 mg/dL)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Chest Pain Classification (cp)</label>
+          <select name="cp">
+            <option value="0">Typical Angina</option>
+            <option value="1">Atypical Angina</option>
+            <option value="2">Non-Anginal Pain</option>
+            <option value="3" selected>Asymptomatic (Silent ischemia risk)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-step" data-step="3">
+      <h3>ECG &amp; Treadmill Stress Testing</h3>
+      <div class="field-row">
+        <div class="field">
+          <label>Resting Electrocardiogram (restecg)</label>
+          <select name="restecg">
+            <option value="0">Normal ECG</option>
+            <option value="1">ST-T Wave Abnormality</option>
+            <option value="2">Left Ventricular Hypertrophy</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Maximum Heart Rate Achieved (thalach, bpm)</label>
+          <input type="number" name="thalch" min="60" max="220" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Exercise-Induced Angina (exang)</label>
+          <select name="exang">
+            <option value="no">No exercise angina</option>
+            <option value="yes">Exercise angina present</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ST Depression: Exercise vs Rest (oldpeak, mm)</label>
+          <input type="number" name="oldpeak" min="0" max="10" step="0.1" required>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Slope of Peak Exercise ST Segment (slope)</label>
+          <select name="slope">
+            <option value="0">Upsloping (Physiologically favorable)</option>
+            <option value="1">Flat</option>
+            <option value="2">Downsloping</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Major Vessels Colored by Fluoroscopy (ca, 0&ndash;3)</label>
+          <select name="ca">
+            <option value="0">0 vessels</option>
+            <option value="1">1 vessel</option>
+            <option value="2">2 vessels</option>
+            <option value="3">3 vessels</option>
+          </select>
+        </div>
+      </div>
+      <div class="field">
+        <label>Thallium Scintigraphy Perfusion Defect (thal)</label>
+        <select name="thal">
+          <option value="0">Normal Perfusion</option>
+          <option value="1">Fixed Defect</option>
+          <option value="2">Reversible Defect</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="prevBtn" style="display:none;">Cancel</button>
+      <button type="button" class="btn btn-primary" id="nextBtn">Continue</button>
+      <button type="submit" class="btn btn-danger" id="submitBtn" style="display:none;">Execute Clinical Diagnostic Risk Model &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initMultiStepForm('clinicalForm', 3);
+</script>
+{% endblock %}

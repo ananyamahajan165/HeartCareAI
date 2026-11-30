@@ -1,0 +1,188 @@
+{% extends "base.html" %}
+{% block title %}Home Cardiovascular Screening — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="banner navy">
+    <span class="badge">MODE A: NON-INVASIVE SCREENING</span>
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <h2>Home Cardiovascular Screening</h2>
+        <p>Designed for everyday individuals. Evaluate your risk using home measurements and lifestyle factors.</p>
+      </div>
+      <button type="button" class="mic-btn" id="micBtn" title="Tap mic to speak check-in">&#127908;</button>
+    </div>
+    <div style="margin-top:14px; font-size:0.82rem; opacity:0.8;">
+      Example speech: "I am 45 years old, 175 cm tall, weigh 82 kg, I don't smoke and BP is 130 over 85"
+    </div>
+    <button type="button" class="pill-btn ghost" id="sampleVoiceBtn" style="margin-top:10px;">Load Sample Voice Prompt</button>
+  </div>
+
+  <div id="voiceConfirmBox" class="alert alert-info" style="display:none;">
+    <strong>Extracted from speech — please review and confirm:</strong>
+    <div id="voiceConfirmFields" style="margin-top:8px;"></div>
+  </div>
+
+  <div class="step-indicator">
+    <div class="step active" data-step="1"><span class="num">1</span>Demographics</div>
+    <div class="divider"></div>
+    <div class="step" data-step="2"><span class="num">2</span>Vitals &amp; BP</div>
+    <div class="divider"></div>
+    <div class="step" data-step="3"><span class="num">3</span>Lifestyle</div>
+    <div class="divider"></div>
+    <div class="step" data-step="4"><span class="num">4</span>Family Risk</div>
+  </div>
+
+  <form method="POST" id="homeForm">
+    <div class="card form-step active" data-step="1">
+      <h3>Demographics &amp; Anthropometrics</h3>
+      <div class="field-row">
+        <div class="field">
+          <label>Age (Years)</label>
+          <input type="number" name="age" id="f_age" min="1" max="120" required>
+        </div>
+        <div class="field">
+          <label>Biological Sex</label>
+          <select name="sex" id="f_sex">
+            <option value="female">Female</option>
+            <option value="male">Male</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Height (cm)</label>
+          <input type="number" name="height" id="f_height" min="100" max="230" required>
+        </div>
+        <div class="field">
+          <label>Weight (kg)</label>
+          <input type="number" name="weight" id="f_weight" min="20" max="300" step="0.1" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-step" data-step="2">
+      <h3>Blood Pressure (Adaptive)</h3>
+      <div class="field">
+        <label>Do you have a recent Blood Pressure reading?</label>
+        <div class="toggle-row">
+          <div class="toggle-btn active" data-target="bp-yes">Yes, I know my BP</div>
+          <div class="toggle-btn" data-target="bp-no">No, I don't have a BP cuff</div>
+        </div>
+        <input type="hidden" name="has_bp" id="f_has_bp" value="yes">
+        <div class="field-hint">Selecting 'No' applies an age-adjusted population baseline without fabricating a test result.</div>
+      </div>
+      <div id="bp-fields" class="field-row">
+        <div class="field">
+          <label>Systolic Blood Pressure (Upper, mmHg)</label>
+          <input type="number" name="ap_hi" id="f_ap_hi" min="70" max="250">
+        </div>
+        <div class="field">
+          <label>Diastolic Blood Pressure (Lower, mmHg)</label>
+          <input type="number" name="ap_lo" id="f_ap_lo" min="40" max="160">
+        </div>
+      </div>
+      <div class="field-row" style="margin-top:8px;">
+        <div class="field">
+          <label>Cholesterol Level (self-reported)</label>
+          <select name="cholesterol">
+            <option value="normal">Normal</option>
+            <option value="above_normal">Above Normal</option>
+            <option value="well_above_normal">Well Above Normal</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Glucose Level (self-reported)</label>
+          <select name="glucose">
+            <option value="normal">Normal</option>
+            <option value="above_normal">Above Normal</option>
+            <option value="well_above_normal">Well Above Normal</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="card form-step" data-step="3">
+      <h3>Lifestyle &amp; Daily Habits</h3>
+      <div class="field-row">
+        <div class="field">
+          <label>Smoking Status</label>
+          <select name="smoking" id="f_smoking">
+            <option value="non_smoker">Non-smoker</option>
+            <option value="smoker">Smoker</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Alcohol Intake</label>
+          <select name="alcohol">
+            <option value="no">Rarely / Never</option>
+            <option value="yes">Regularly</option>
+          </select>
+        </div>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Physical Activity Level</label>
+          <select name="activity" id="f_activity">
+            <option value="active">Active (&ge;150 min aerobic exercise/week)</option>
+            <option value="sedentary">Sedentary</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Nightly Sleep Duration (Hours)</label>
+          <input type="number" name="sleep_hours" min="0" max="14" step="0.5">
+        </div>
+      </div>
+      <div class="field">
+        <label>Subjective Psychosocial Stress Level</label>
+        <select name="stress">
+          <option value="low">Low Stress</option>
+          <option value="moderate">Moderate Stress</option>
+          <option value="high">High Stress</option>
+        </select>
+        <div class="field-hint">Not used by the ML model directly &mdash; recorded as part of your lifestyle profile.</div>
+      </div>
+    </div>
+
+    <div class="card form-step" data-step="4">
+      <h3>Family Cardiovascular History</h3>
+      <p class="card-sub">Grounded in ACC/AHA prevention guidelines. Adjusts your risk category as an
+        independent layer &mdash; it does not modify the ML model's feature vector.</p>
+      <div class="field">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+          <input type="checkbox" name="parent_premature_cvd" style="width:auto;">
+          Parent had early heart attack / stroke (Men &lt;55, Women &lt;65)
+        </label>
+      </div>
+      <div class="field">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+          <input type="checkbox" name="sibling_cvd" style="width:auto;">
+          Sibling had premature cardiovascular disease
+        </label>
+      </div>
+      <div class="field">
+        <label style="display:flex; align-items:center; gap:8px; font-weight:400;">
+          <input type="checkbox" name="stroke_history" style="width:auto;">
+          Family history of cerebrovascular event (stroke)
+        </label>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button type="button" class="btn btn-outline" id="prevBtn" style="display:none;">Back</button>
+      <button type="button" class="btn btn-primary" id="nextBtn">Continue</button>
+      <button type="submit" class="btn btn-primary" id="submitBtn" style="display:none;">Run Home Risk Model &rarr;</button>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  initMultiStepForm('homeForm', 4);
+  initBPToggle();
+  initVoiceAssessment({
+    age: 'f_age', height: 'f_height', weight: 'f_weight',
+    ap_hi: 'f_ap_hi', ap_lo: 'f_ap_lo', sex: 'f_sex', smoking: 'f_smoking'
+  });
+</script>
+{% endblock %}

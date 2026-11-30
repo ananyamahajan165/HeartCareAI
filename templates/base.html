@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}HeartGuard AI{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+</head>
+<body>
+  <nav class="navbar">
+    <a href="{{ url_for('index') }}" class="brand">
+      <span class="heart-icon">&#9829;</span>
+      HeartGuard <span class="ai-tag">AI</span>
+    </a>
+    <div class="nav-links">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if request.endpoint=='index' }}">Overview</a>
+      <a href="{{ url_for('aiml_hub') }}" class="{{ 'active' if request.endpoint=='aiml_hub' }}">AIML Labs</a>
+      {% if current_user %}
+      <a href="{{ url_for('home_screening') }}" class="{{ 'active' if request.endpoint=='home_screening' }}">Home Screening</a>
+      <a href="{{ url_for('clinical_mode') }}" class="{{ 'active' if request.endpoint=='clinical_mode' }}">Clinical Mode</a>
+      <a href="{{ url_for('digital_twin') }}" class="{{ 'active' if request.endpoint=='digital_twin' }}">Digital Twin</a>
+      <a href="{{ url_for('trajectory') }}" class="{{ 'active' if request.endpoint=='trajectory' }}">Trajectory</a>
+      <a href="{{ url_for('simulator') }}" class="{{ 'active' if request.endpoint=='simulator' }}">What-If Simulator</a>
+      {% endif %}
+      <a href="{{ url_for('methodology') }}" class="{{ 'active' if request.endpoint=='methodology' }}">Methodology &amp; ML</a>
+    </div>
+    <div class="nav-right">
+      {% if current_user %}
+        <span class="pill-btn ghost">{{ current_user.name }}</span>
+        <a href="{{ url_for('logout') }}" class="pill-btn">Sign Out</a>
+      {% else %}
+        <a href="{{ url_for('login') }}" class="pill-btn outline-blue">Sign In</a>
+        <a href="{{ url_for('register') }}" class="pill-btn">Get Started</a>
+      {% endif %}
+    </div>
+  </nav>
+
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}
+      <div class="container" style="padding-bottom:0;">
+        {% for category, msg in messages %}
+          <div class="alert alert-error">{{ msg }}</div>
+        {% endfor %}
+      </div>
+    {% endif %}
+  {% endwith %}
+
+  {% block content %}{% endblock %}
+
+  <footer class="site-footer">
+    <div class="footer-brand">&#9829; HeartGuard AI &mdash; Cardiovascular Learning &amp; Risk Assessment</div>
+    <p>Academic B.Tech project. AIML labs are educational demonstrations; cardiovascular scores are not a diagnosis<br>
+      and must not replace advice from a qualified healthcare professional.</p>
+    <div class="footer-links">
+      <a href="{{ url_for('aiml_hub') }}">Interactive AIML Labs</a>
+      <a href="{{ url_for('methodology') }}">Empirical Benchmarks</a>
+      <a href="{{ url_for('home_screening') if current_user else url_for('login') }}">Home Screening</a>
+      <a href="{{ url_for('clinical_mode') if current_user else url_for('login') }}">Clinical Mode</a>
+      <a href="{{ url_for('digital_twin') if current_user else url_for('login') }}">Digital Twin Console</a>
+      <a href="{{ url_for('simulator') if current_user else url_for('login') }}">What-If Simulator</a>
+    </div>
+    <p style="margin-top:12px; font-size:0.78rem;">&copy; 2026 HeartGuard AI Project. All rights reserved. Strictly academic prototype.</p>
+  </footer>
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

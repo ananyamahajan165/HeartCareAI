@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+{% block title %}AIML Learning Hub — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="lab-page">
+  <aside class="lab-sidebar" aria-label="AIML module navigation">
+    <div class="sidebar-heading">LEARNING HUB</div>
+    <a href="#dashboard">01&nbsp; Dashboard</a>
+    <a href="#prediction">02&nbsp; Heart disease prediction</a>
+    <a href="#model-comparison">03&nbsp; Model comparison</a>
+    <a href="#regression">04&nbsp; Regression lab</a>
+    <a href="#classification">05&nbsp; Classification lab</a>
+    <a href="#clustering">06&nbsp; Clustering lab</a>
+    <a href="#association">07&nbsp; Association rules</a>
+    <a href="#recommendation">08&nbsp; Recommendation system</a>
+    <a href="#pca">09&nbsp; PCA / dimensionality reduction</a>
+    <a href="#reinforcement">10&nbsp; Reinforcement learning</a>
+    <a href="#evaluation">11&nbsp; Model evaluation</a>
+    <a href="#ethics">12&nbsp; AI ethics</a>
+    <a href="#about">13&nbsp; About project</a>
+  </aside>
+
+  <main class="lab-content">
+    <header class="lab-hero" id="dashboard">
+      <span class="eyebrow-pill">INTERACTIVE B.TECH AIML SYLLABUS</span>
+      <h1>HeartGuard <span>Learning Hub</span></h1>
+      <p>Train real models, inspect their outputs, compare algorithms, and explore the ideas behind each result.</p>
+      <div class="lab-hero-actions">
+        <a class="btn btn-primary" href="#classification">Open classification lab</a>
+        <a class="btn btn-outline" href="{{ url_for('methodology') }}">Existing model benchmarks</a>
+      </div>
+      <p class="lab-disclaimer">Educational demonstrations only. Cardiovascular model outputs are not diagnoses or medical advice.</p>
+    </header>
+
+    <div class="lab-stat-grid">
+      <article class="lab-stat"><span>Existing heart datasets</span><strong>2</strong><small>Cardiovascular + UCI Heart</small></article>
+      <article class="lab-stat"><span>Interactive syllabus labs</span><strong>7</strong><small>Models trained on demand</small></article>
+      <article class="lab-stat"><span>Classification algorithms</span><strong>6</strong><small>Includes Naive Bayes</small></article>
+      <article class="lab-stat"><span>Application stack</span><strong>Flask</strong><small>Python · scikit-learn · Chart.js</small></article>
+    </div>
+
+    <section class="lab-section" id="prediction">
+      <div class="section-kicker">01 / EXISTING HEALTHCARE APPLICATION</div>
+      <h2>Heart disease prediction</h2>
+      <p class="section-lead">The original prediction experience and its stored model artifacts remain in place. These are separate from the general-purpose educational labs.</p>
+      <div class="module-link-grid">
+        <a class="module-link-card" href="{{ url_for('home_screening') }}"><strong>Home screening <span>↗</span></strong><small>Existing calibrated home model and lifestyle inputs</small></a>
+        <a class="module-link-card" href="{{ url_for('clinical_mode') }}"><strong>Clinical mode <span>↗</span></strong><small>Existing UCI-trained model and clinical report fields</small></a>
+        <a class="module-link-card" href="{{ url_for('digital_twin') }}"><strong>My digital twin <span>↗</span></strong><small>Saved assessments, profile, and trajectory</small></a>
+        <a class="module-link-card" href="{{ url_for('simulator') }}"><strong>What-if simulator <span>↗</span></strong><small>Non-persistent model sensitivity sandbox</small></a>
+      </div>
+      <div class="lab-callout">The cardiovascular prediction is an academic prototype, not a clinically validated tool. Discuss health concerns with a qualified medical professional.</div>
+    </section>
+
+    <section class="lab-section" id="model-comparison">
+      <div class="section-kicker">02 / EMPIRICAL COMPARISON</div>
+      <h2>Model comparison</h2>
+      <p class="section-lead">Compare six classifiers using the same stratified train/test split. Each run fits actual estimators and reports test metrics and 3-fold cross-validation.</p>
+      <button class="btn btn-primary" type="button" data-action="run-classification">Train and compare classifiers</button>
+      <div id="comparisonOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-panel"><canvas id="modelComparisonChart" aria-label="Classification model metric comparison"></canvas></div>
+      <details class="concept-card">
+        <summary>How to interpret this comparison</summary>
+        <div class="concept-grid">
+          <p><b>Definition</b><br>Model comparison evaluates candidate algorithms on the same data split and metrics.</p>
+          <p><b>Principle</b><br>Hold preprocessing, split, and labels constant; compare generalization, not training score alone.</p>
+          <p><b>Metrics</b><br>Accuracy, precision, recall, F1, train accuracy, and mean 3-fold CV accuracy ± standard deviation.</p>
+          <p><b>Limitations</b><br>One public dataset and one random split are not evidence of clinical performance or fairness.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="regression">
+      <div class="section-kicker">03 / PREDICTING CONTINUOUS VALUES</div>
+      <h2>Regression lab</h2>
+      <p class="section-lead">Explore simple, multiple, and polynomial regression against held-out observations.</p>
+      <div class="lab-controls">
+        <label>Features (choose one or more)
+          <select id="regressionFeatures" multiple size="5">
+            <option value="age">age</option><option value="sex">sex</option><option value="bmi" selected>bmi</option>
+            <option value="bp" selected>bp</option><option value="s1">s1</option><option value="s2">s2</option>
+            <option value="s3">s3</option><option value="s4">s4</option><option value="s5">s5</option><option value="s6">s6</option>
+          </select>
+        </label>
+        <label>Algorithm
+          <select id="regressionModel">
+            <option>Compare all</option><option>Simple Linear Regression</option>
+            <option>Multiple Linear Regression</option><option>Polynomial Regression</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="button" data-action="run-regression">Train regression models</button>
+      </div>
+      <div id="regressionOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-panel"><canvas id="regressionChart" aria-label="Actual versus predicted values"></canvas></div>
+      <details class="concept-card" open>
+        <summary>Concept guide</summary>
+        <div class="concept-grid">
+          <p><b>Definition</b><br>Regression estimates a continuous target from one or more input features.</p>
+          <p><b>Simple / multiple</b><br>Ŷ = β₀ + β₁x (one feature); Ŷ = β₀ + Σβᵢxᵢ (multiple features).</p>
+          <p><b>Polynomial</b><br>Extends the feature matrix with powers/interactions, then fits linear least squares.</p>
+          <p><b>Steps &amp; data</b><br>Split → fit on training rows → predict held-out rows. Uses scikit-learn's 442-row Diabetes progression teaching dataset, not the heart data.</p>
+          <p><b>Metrics</b><br>MAE = mean(|y−ŷ|); MSE = mean((y−ŷ)²); RMSE = √MSE; R² = 1−SSres/SStot.</p>
+          <p><b>Advantages / disadvantages</b><br>Fast and interpretable baseline; sensitive to outliers and misspecified relationships. Polynomial models can overfit.</p>
+          <p><b>Applications</b><br>Demand forecasting, resource planning, energy use, and other continuous-outcome estimation tasks.</p>
+          <p><b>Practical implementation</b><br>Change the feature selection and model, then compare the reported holdout metrics and actual-vs-predicted plot.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="classification">
+      <div class="section-kicker">04 / PREDICTING CATEGORIES</div>
+      <h2>Classification lab</h2>
+      <p class="section-lead">Train six binary classifiers on a cleaned, stratified teaching sample from the existing cardiovascular dataset.</p>
+      <div class="lab-controls">
+        <label>Input features (multi-select)
+          <select id="classificationFeatures" multiple size="6">
+            <option value="age_years" selected>age_years</option><option value="gender" selected>gender</option>
+            <option value="height" selected>height</option><option value="weight" selected>weight</option>
+            <option value="bmi" selected>bmi</option><option value="ap_hi" selected>ap_hi</option>
+            <option value="ap_lo" selected>ap_lo</option><option value="cholesterol" selected>cholesterol</option>
+            <option value="gluc" selected>gluc</option><option value="smoke" selected>smoke</option>
+            <option value="alco" selected>alco</option><option value="active" selected>active</option>
+          </select>
+        </label>
+        <label>Model to inspect
+          <select id="classificationModel">
+            <option>Logistic Regression</option><option>K-Nearest Neighbours</option><option>Decision Tree</option>
+            <option selected>Random Forest</option><option>Naive Bayes</option><option>Support Vector Machine</option>
+          </select>
+        </label>
+        <button class="btn btn-primary" type="button" data-action="run-classification">Train and evaluate</button>
+      </div>
+      <div id="classificationOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-grid">
+        <div id="confusionHeatmap" class="chart-panel" aria-live="polite"></div>
+        <div class="chart-panel"><p id="featureChartNote" class="lab-footnote"></p><canvas id="featureChart" aria-label="Feature importance"></canvas></div>
+      </div>
+      <div id="predictionTable" class="lab-output"></div>
+      <details class="concept-card" open>
+        <summary>Concept guide &amp; algorithm notes</summary>
+        <div class="concept-grid">
+          <p><b>Definition</b><br>Classification learns a mapping from features to discrete class labels.</p>
+          <p><b>Logistic regression</b><br>Models class probability using σ(z)=1/(1+e⁻ᶻ); simple linear decision boundary.</p>
+          <p><b>K-nearest neighbours</b><br>Assigns the majority class among nearby training points; distance and scaling matter.</p>
+          <p><b>Decision tree / random forest</b><br>Trees split on feature rules; a forest averages many bootstrapped trees to reduce variance.</p>
+          <p><b>Naive Bayes</b><br>Uses Bayes' rule and conditionally independent feature assumptions: P(y|x) ∝ P(y)∏P(xᵢ|y).</p>
+          <p><b>Support vector machine</b><br>Finds a maximum-margin boundary; kernels can model nonlinear separation.</p>
+          <p><b>Steps &amp; data</b><br>Clean / derive BMI and age → stratified split → fit / 3-fold CV → evaluate. Uses the existing cardiovascular dataset, capped at a reproducible 4,000-row sample per run.</p>
+          <p><b>Metrics</b><br>Accuracy=(TP+TN)/N; precision=TP/(TP+FP); recall=TP/(TP+FN); F1=2PR/(P+R). Probabilities and a confusion matrix are shown where supported by these models.</p>
+          <p><b>Advantages / disadvantages</b><br>Linear models are compact; trees are explainable; ensembles are robust. Scaling, class balance, correlated inputs, and data shift can affect results.</p>
+          <p><b>Applications</b><br>Spam filtering, document categories, image labels, and educational cardiovascular-dataset classification—not diagnosis.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="clustering">
+      <div class="section-kicker">05 / UNSUPERVISED GROUPING</div>
+      <h2>Clustering lab</h2>
+      <p class="section-lead">Discover groups without using class labels. The scatter plot shows a PCA projection of the selected standardized features.</p>
+      <div class="lab-controls">
+        <label>Features (choose 2–6)
+          <select id="clusteringFeatures" multiple size="6">
+            {% for feature in ["alcohol","malic_acid","ash","alcalinity_of_ash","magnesium","total_phenols","flavanoids","nonflavanoid_phenols","proanthocyanins","color_intensity","hue","od280/od315_of_diluted_wines","proline"] %}
+            <option value="{{ feature }}" {{ 'selected' if feature in ['alcohol','flavanoids'] }}>{{ feature }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label>Algorithm<select id="clusterAlgorithm"><option value="kmeans">K-Means</option><option value="hierarchical">Hierarchical</option><option value="dbscan">DBSCAN</option></select></label>
+        <label>Clusters (K-Means / Hierarchical)<input id="clusterCount" type="number" min="2" max="8" value="3"></label>
+        <label>DBSCAN epsilon<input id="clusterEps" type="number" min="0.1" max="5" step="0.1" value="0.8"></label>
+        <label>DBSCAN min samples<input id="clusterMinSamples" type="number" min="2" max="20" value="5"></label>
+        <button class="btn btn-primary" type="button" data-action="run-clustering">Run clustering</button>
+      </div>
+      <div id="clusteringOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-panel"><canvas id="clusterChart" aria-label="Wine observations by discovered cluster"></canvas></div>
+      <div class="chart-panel"><canvas id="elbowChart" aria-label="Elbow method inertia and silhouette score by number of clusters"></canvas></div>
+      <details class="concept-card" open>
+        <summary>Concept guide</summary>
+        <div class="concept-grid">
+          <p><b>Definition / use</b><br>Clustering groups similar observations without target labels; useful for exploratory segmentation.</p>
+          <p><b>K-Means</b><br>Minimizes within-cluster squared distance to centroids; specify K; sensitive to scaling and outliers.</p>
+          <p><b>Hierarchical</b><br>Builds a merge tree (dendrogram); does not require iterative centroid initialization but can be costly on large data.</p>
+          <p><b>DBSCAN</b><br>Groups density-reachable points; epsilon and minimum-neighbour count control clusters and noise; no fixed K.</p>
+          <p><b>Metric / data</b><br>Silhouette=(b−a)/max(a,b), −1…1; omitted if fewer than two usable clusters. Uses the 178-row Wine dataset after standardization.</p>
+          <p><b>Steps / implementation</b><br>Select 2–6 features → standardize → run chosen estimator → inspect cluster sizes, noise, and the 2D PCA display.</p>
+          <p><b>Advantages / disadvantages</b><br>Finds structure without labels; cluster meanings are subjective and change with feature scaling and settings.</p>
+          <p><b>Applications</b><br>Document grouping, customer segmentation, and exploratory science. These clusters are not medical risk groups.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="association">
+      <div class="section-kicker">06 / CO-OCCURRENCE PATTERNS</div>
+      <h2>Association rule mining</h2>
+      <p class="section-lead">Mine frequent itemsets with both Apriori and FP-Growth, then inspect support, confidence, and lift.</p>
+      <div class="lab-controls">
+        <label>Minimum support (0.05–0.80)<input id="minSupport" type="number" min="0.05" max="0.8" step="0.05" value="0.2"></label>
+        <label>Minimum confidence (0.10–1.00)<input id="minConfidence" type="number" min="0.1" max="1" step="0.05" value="0.5"></label>
+        <button class="btn btn-primary" type="button" data-action="run-association">Mine rules</button>
+      </div>
+      <div id="associationOutput" class="lab-output" aria-live="polite"></div>
+      <details class="concept-card" open>
+        <summary>Concept guide</summary>
+        <div class="concept-grid">
+          <p><b>Frequent itemset</b><br>A set of items that occurs in at least the configured fraction of transactions.</p>
+          <p><b>Support</b><br>support(A→B)=count(A∪B)/N.</p>
+          <p><b>Confidence / lift</b><br>confidence=support(A∪B)/support(A); lift=confidence/support(B). Lift above 1 indicates positive association, not causation.</p>
+          <p><b>Apriori</b><br>Expands frequent candidates by size and prunes any candidate with an infrequent subset. Easy to teach; repeated scans can be expensive.</p>
+          <p><b>FP-Growth</b><br>Compresses transactions in an FP-tree and mines conditional pattern bases; avoids explicitly generating all candidates.</p>
+          <p><b>Data &amp; implementation</b><br>Uses 16 explicitly illustrative grocery baskets bundled with this project; adjust support/confidence and compare computed frequent itemsets.</p>
+          <p><b>Advantages / limitations</b><br>Readable co-occurrence patterns; results depend on thresholds and small samples can create spurious rules.</p>
+          <p><b>Applications</b><br>Market-basket analysis, web navigation patterns, and co-occurrence exploration—not proof that one item causes another.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="recommendation">
+      <div class="section-kicker">07 / RULE-BASED DEMONSTRATION</div>
+      <h2>Recommendation system</h2>
+      <p class="section-lead">Use association rules from the same grocery transactions to suggest items that co-occur with a selected item.</p>
+      <div class="lab-controls">
+        <label>“Bought together with” item<select id="recommendItem"><option>bread</option><option>milk</option><option>eggs</option><option>coffee</option><option>butter</option></select></label>
+        <button class="btn btn-primary" type="button" data-action="run-recommendation">Generate recommendations</button>
+      </div>
+      <div id="recommendationOutput" class="lab-output" aria-live="polite"></div>
+      <div class="concept-grid concept-card">
+        <p><b>Definition</b><br>A recommendation ranks candidate items using observed co-occurrence patterns.</p>
+        <p><b>Working principle</b><br>Frequent rules with the selected item on the left supply candidate suggestions ranked by lift and confidence.</p>
+        <p><b>Formula / metrics</b><br>Uses association-rule support, confidence, and lift (defined above); no personalization or user history is inferred.</p>
+        <p><b>Steps &amp; dataset</b><br>Choose an item → mine rules with current thresholds → rank consequents. Uses the bundled illustrative grocery transactions.</p>
+        <p><b>Advantages / disadvantages</b><br>Simple and explainable; sparse baskets and popularity bias limit usefulness.</p>
+        <p><b>Applications</b><br>Retail add-on suggestions and content discovery. It does not recommend healthcare products or treatments.</p>
+      </div>
+    </section>
+
+    <section class="lab-section" id="pca">
+      <div class="section-kicker">08 / FEATURE TRANSFORMATION</div>
+      <h2>PCA / dimensionality reduction</h2>
+      <p class="section-lead">Standardize numeric measurements, rotate them into orthogonal components, and inspect retained variance.</p>
+      <div class="lab-controls">
+        <label>Components to retain (1–13)<input id="pcaComponents" type="number" min="1" max="13" value="2"></label>
+        <button class="btn btn-primary" type="button" data-action="run-pca">Apply PCA</button>
+      </div>
+      <div id="pcaOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-grid">
+        <div class="chart-panel"><canvas id="varianceChart" aria-label="PCA explained and cumulative variance"></canvas></div>
+        <div class="chart-panel"><canvas id="pcaChart" aria-label="Wine data in first two principal components"></canvas></div>
+      </div>
+      <details class="concept-card" open>
+        <summary>Concept guide</summary>
+        <div class="concept-grid">
+          <p><b>Definition</b><br>PCA maps correlated numeric features to orthogonal directions ranked by variance.</p>
+          <p><b>Working principle</b><br>Center / scale → find covariance eigenvectors (or SVD) → project onto top components.</p>
+          <p><b>Formula</b><br>zₖ = wₖᵀ(x−μ); explained variance ratio = λₖ / Σⱼλⱼ.</p>
+          <p><b>Data / steps</b><br>Uses all 13 standardized columns of the 178-row Wine dataset; choose the number of retained components and inspect both individual and cumulative variance.</p>
+          <p><b>Metrics</b><br>Explained variance ratio and cumulative explained variance; the scatter shows the first two components for visualization.</p>
+          <p><b>Advantages / disadvantages</b><br>Compact, decorrelated representation; components may be hard to interpret and low-variance features can still matter.</p>
+          <p><b>Applications</b><br>Visualization, compression, and preprocessing for numeric data; not a classifier or clinical explanation.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="reinforcement">
+      <div class="section-kicker">09 / LEARNING THROUGH EXPERIENCE</div>
+      <h2>Reinforcement learning</h2>
+      <p class="section-lead">Train a Q-learning agent to navigate a small grid world from start to goal while avoiding blocked cells.</p>
+      <div class="lab-controls">
+        <label>Episodes<input id="rlEpisodes" type="number" min="50" max="3000" step="50" value="500"></label>
+        <label>Learning rate α<input id="rlLearningRate" type="number" min="0.01" max="1" step="0.05" value="0.2"></label>
+        <label>Discount factor γ<input id="rlDiscount" type="number" min="0" max="1" step="0.05" value="0.95"></label>
+        <label>Exploration ε<input id="rlEpsilon" type="number" min="0" max="1" step="0.05" value="0.2"></label>
+        <button class="btn btn-primary" type="button" data-action="run-reinforcement">Train Q-learning agent</button>
+      </div>
+      <div id="reinforcementOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-grid">
+        <div id="gridWorld" class="grid-world" aria-label="Learned grid-world path"></div>
+        <div class="chart-panel"><canvas id="rewardChart" aria-label="Reward per training episode"></canvas></div>
+      </div>
+      <details class="concept-card" open>
+        <summary>Concept guide</summary>
+        <div class="concept-grid">
+          <p><b>Agent / environment</b><br>The agent observes a state, takes an action, and receives a reward from the grid world.</p>
+          <p><b>State / action / policy</b><br>A cell is a state; up/down/left/right are actions; the learned policy chooses an action for each state.</p>
+          <p><b>Q-table / formula</b><br>Q(s,a) ← Q(s,a)+α[r+γ maxₐ′Q(s′,a′)−Q(s,a)]. α is learning rate; γ discounts future rewards; ε controls random exploration.</p>
+          <p><b>Algorithm / implementation</b><br>Initialize Q → choose ε-greedy actions → observe reward and next state → update Q → repeat episodes → follow the learned policy.</p>
+          <p><b>Environment / evaluation</b><br>Five-by-five deterministic grid, start/goal, fixed walls; −1 per move and +20 at goal. Inspect learned path and episode rewards; fixed seed aids reproducibility.</p>
+          <p><b>Advantages / disadvantages</b><br>Learns without labelled actions; tabular state/action spaces grow quickly and reward design can distort behavior.</p>
+          <p><b>Applications</b><br>Small robotics, games, and control research. This toy grid is not a healthcare or autonomous-vehicle controller.</p>
+        </div>
+      </details>
+    </section>
+
+    <section class="lab-section" id="evaluation">
+      <div class="section-kicker">10 / GENERALIZATION &amp; RELIABILITY</div>
+      <h2>Model evaluation</h2>
+      <p class="section-lead">Inspect the classification confusion matrix and cross-validation above. This decision-tree complexity experiment illustrates train/test gaps as model capacity changes.</p>
+      <button class="btn btn-primary" type="button" data-action="run-complexity">Run model complexity experiment</button>
+      <div id="complexityOutput" class="lab-output" aria-live="polite"></div>
+      <div class="chart-panel"><canvas id="complexityChart" aria-label="Decision tree training and test accuracy by maximum depth"></canvas></div>
+      <div class="concept-grid concept-card">
+        <p><b>Train-test split</b><br>Hold out data before fitting; evaluate once on unseen rows. Stratification preserves class proportions.</p>
+        <p><b>Cross-validation</b><br>Rotate held-out folds and summarize scores; mean ± standard deviation estimates split sensitivity.</p>
+        <p><b>Confusion matrix</b><br>Counts true/false positives and negatives. Accuracy=(TP+TN)/N, precision=TP/(TP+FP), recall=TP/(TP+FN).</p>
+        <p><b>Overfit / underfit</b><br>Overfit: high training but weaker test performance. Underfit: both are poor. The complexity chart uses actual decision-tree fits at several depths.</p>
+        <p><b>Bias-variance</b><br>Too-simple models tend toward high bias; overly complex models can have high variance. More complexity does not guarantee better generalization.</p>
+        <p><b>Limitations / use</b><br>One split and one dataset do not establish reliability. Use a held-out test set, appropriate cross-validation, and independent validation for consequential systems.</p>
+      </div>
+    </section>
+
+    <section class="lab-section" id="ethics">
+      <div class="section-kicker">11 / RESPONSIBLE AI</div>
+      <h2>AI ethics &amp; future trends</h2>
+      <p class="section-lead">A responsible model needs appropriate data governance, documented limitations, and human oversight—not only a favorable score.</p>
+      <div class="ethics-grid">
+        <article><h3>Privacy &amp; security</h3><p>Collect only necessary data, protect accounts and stored records, set retention rules, and avoid sending health data to third parties. This academic demo stores account and assessment data locally in SQLite.</p></article>
+        <article><h3>Bias &amp; fairness</h3><p>Public datasets may underrepresent groups or encode historical inequities. Compare subgroup performance only with suitable, consented data; this prototype does not claim a fairness audit.</p></article>
+        <article><h3>Transparency &amp; explainability</h3><p>Show the dataset, inputs, model limits, and attribution caveats. SHAP explanations describe model behavior; they do not establish causality or clinical reasoning.</p></article>
+        <article><h3>Human oversight</h3><p>Qualified clinicians—not this application—make healthcare decisions. A model output should not delay urgent care or replace professional advice.</p></article>
+        <article><h3>Healthcare AI limitations</h3><p>Dataset shift, missing values, noisy self-reports, calibration error, and unmeasured factors can make outputs unreliable. The models are not independently validated medical devices.</p></article>
+        <article><h3>HeartGuard-specific example</h3><p>The public training data lacks some personal factors (including family history). HeartGuard labels its family-history adjustment separately; it should not be mistaken for a learned or clinically validated estimate.</p></article>
+        <article><h3>Future trends</h3><p>Prospective external validation, privacy-preserving learning, stronger subgroup auditing, calibrated uncertainty, human-centered explanations, and secure interoperability are active areas of research—not present capabilities asserted by this project.</p></article>
+      </div>
+    </section>
+
+    <section class="lab-section" id="about">
+      <div class="section-kicker">12 / ARCHITECTURE &amp; SCOPE</div>
+      <h2>About the project</h2>
+      <p class="section-lead">A Flask-based academic application that keeps its original cardiovascular prediction features and adds reproducible, interactive AIML teaching modules.</p>
+      <div class="concept-grid concept-card">
+        <p><b>Architecture</b><br>Jinja templates + vanilla JavaScript → Flask HTML/JSON routes → reusable Python lab functions → scikit-learn / NumPy / Pandas. Existing risk routes continue through the original risk engine and saved artifacts.</p>
+        <p><b>Datasets</b><br>Existing Kaggle-style cardiovascular data (70,000 source rows) and UCI multicenter heart disease data (920 source rows). Labs additionally use bundled scikit-learn Diabetes progression and Wine datasets plus illustrative grocery baskets.</p>
+        <p><b>Algorithms</b><br>Logistic regression, KNN, decision tree, random forest, Gaussian Naive Bayes, SVM, linear / polynomial regression, K-Means, agglomerative clustering, DBSCAN, Apriori, FP-Growth, PCA, and tabular Q-learning.</p>
+        <p><b>Limitations</b><br>Academic data and small demonstrations; no clinical validation, live hospital integration, or medical recommendations. Dataset provenance and metrics are shown in the existing <a href="{{ url_for('methodology') }}">methodology page</a>.</p>
+        <p><b>Viva preparation</b><br><a href="{{ url_for('viva_guide') }}">Download AIML_VIVA_PREPARATION.md</a>.</p>
+        <p><b>References</b><br>scikit-learn user guide and datasets; UCI Machine Learning Repository Heart Disease dataset; public Cardiovascular Disease dataset documentation; Han, Kamber &amp; Pei, <i>Data Mining: Concepts and Techniques</i>.</p>
+      </div>
+    </section>
+  </main>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/aiml_lab.js') }}"></script>
+{% endblock %}

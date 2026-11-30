@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}HeartGuard AI — Overview{% endblock %}
+{% block content %}
+<div class="container">
+  <div class="hero">
+    <span class="eyebrow-pill">SCIENTIFIC TRANSPARENCY &amp; ADAPTIVE RISK MODELING</span>
+    <h1>Adaptive Cardiovascular Risk Assessment &amp; Early-Warning Platform</h1>
+    <p>HeartGuard AI is an AI-powered personalized cardiovascular risk assessment platform.
+      It does not diagnose medical conditions, replace professional consultation, or prescribe
+      medications &mdash; it turns your health data into a calibrated, explainable, trackable risk profile.</p>
+    <div class="btn-row">
+      {% if current_user %}
+        <a href="{{ url_for('digital_twin') }}" class="btn btn-primary">Go to My Digital Twin</a>
+      {% else %}
+        <a href="{{ url_for('register') }}" class="btn btn-primary">Create Free Account</a>
+        <a href="{{ url_for('methodology') }}" class="btn btn-outline">View Model Benchmarks</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="disclaimer-box">
+    <strong>Scientific Responsibility &amp; System Positioning:</strong> HeartGuard AI is positioned strictly
+    as an AI-powered personalized cardiovascular risk assessment and early-warning platform. It is developed
+    for academic demonstration and research purposes and is <strong>not</strong> an FDA-cleared diagnostic device.
+    Its mission is to empower individuals with calibrated, explainable, risk-stratified insights.
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Mode A &mdash; Home Screening</h3>
+      <p class="card-sub">For everyday individuals with no lab reports.</p>
+      <p>Self-reportable metrics only: age, height, weight, blood pressure (or an age-adjusted estimate),
+        lifestyle habits, and family history. Trained on a 70,000-record cardiovascular dataset.</p>
+    </div>
+    <div class="card">
+      <h3>Mode B &mdash; Clinical Report Assessment</h3>
+      <p class="card-sub">For users with recent medical or cardiology lab reports.</p>
+      <p>Integrates serum lipid profiles, electrocardiography, and exercise stress test parameters.
+        Trained on the UCI multicenter heart disease dataset (Cleveland, Hungary, Switzerland, VA Long Beach).</p>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Digital Twin &amp; Longitudinal Trajectory</h3>
+      <p>Every assessment updates a living profile of your cardiovascular risk, tracked over time
+        with full audit logs of what changed between checkups.</p>
+    </div>
+    <div class="card">
+      <h3>What-If Simulator &amp; Explainable AI</h3>
+      <p>Test hypothetical lifestyle changes in a sandbox that never modifies your real record, and see
+        exactly which factors the model weighed most heavily &mdash; powered by SHAP.</p>
+    </div>
+  </div>
+</div>
+{% endblock %}

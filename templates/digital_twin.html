@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Digital Twin — HeartGuard AI{% endblock %}
+{% block content %}
+<div class="container-wide">
+  <div class="banner navy">
+    <span class="badge">FEATURE 1: ACTIVE HEALTH PERSONA &middot; Synced in Real Time</span>
+    <h2>{{ user.name }}'s Digital Twin</h2>
+    <p>Dynamic cardiovascular health model tracking your baseline metrics, risk velocity, and lifestyle trajectories.</p>
+    <div class="btn-row" style="justify-content:flex-start; margin-top:16px;">
+      <a href="{{ url_for('home_screening') }}" class="pill-btn" style="background:white;">+ New Assessment</a>
+      <a href="{{ url_for('simulator') }}" class="pill-btn ghost" style="background:rgba(255,255,255,0.15); color:white;">&#9635; What-If Sandbox</a>
+    </div>
+  </div>
+
+  <div class="grid-4">
+    <div class="card metric-card">
+      <div class="metric-label">Current Risk Profile</div>
+      <div class="metric-value">{{ latest.calibrated_score if latest else '—' }}{{ '%' if latest }}</div>
+      {% if latest %}<span class="risk-badge {{ latest.risk_category }}">{{ latest.risk_category }}</span>{% endif %}
+      <div class="metric-sub">Model: HeartGuard-{{ 'Home' if latest and latest.mode=='home' else 'Clinical' if latest else '—' }}</div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">Risk Velocity (Trajectory Delta)</div>
+      <div class="metric-value" style="color: {{ '#dc2626' if velocity and velocity > 0 else '#16a34a' if velocity else 'inherit' }};">
+        {{ ('+' if velocity and velocity > 0 else '') ~ velocity if velocity is not none else '—' }}{{ '%' if velocity is not none }}
+      </div>
+      <div class="metric-sub">{{ 'Accelerating Risk Velocity' if velocity and velocity > 0 else 'Improving Trajectory' if velocity and velocity < 0 else 'No prior assessment yet' }}</div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">Latest Blood Pressure</div>
+      <div class="metric-value">
+        {% if latest %}
+          {{ latest.input_snapshot.ap_hi | default(latest.input_snapshot.trestbps, true) | round(0) }}/{{ latest.input_snapshot.ap_lo | default('—', true) }}
+        {% else %}—{% endif %}
+      </div>
+      <div class="metric-sub">Hemodynamic Baseline</div>
+    </div>
+    <div class="card metric-card">
+      <div class="metric-label">Body Mass Index (BMI)</div>
+      <div class="metric-value">{{ user.profile.bmi if user.profile and user.profile.bmi else '—' }}</div>
+      <div class="metric-sub">Normal Range (18.5&ndash;24.9)</div>
+    </div>
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <h3>Digital Twin Biological Persona <span class="pill-btn ghost" style="float:right; padding:3px 10px; font-size:0.7rem;">BASELINE METRICS</span></h3>
+      <table class="data-table">
+        <tr><td>Patient Name</td><td>{{ user.name }}</td></tr>
+        <tr><td>Age &amp; Biological Sex</td><td>{{ user.profile.age or '—' }} yrs &middot; {{ (user.profile.sex or '—')|capitalize }}</td></tr>
+        <tr><td>Height &amp; Body Weight</td><td>{{ user.profile.height_cm or '—' }} cm &middot; {{ user.profile.weight_kg or '—' }} kg</td></tr>
+        <tr><td>Family CVD History</td><td>
+          {% if user.family_history and user.family_history.parent_premature_cvd %}
+            <span class="risk-badge MODERATE">PARENT PREMATURE EVENT</span>
+          {% else %}No known history recorded{% endif %}
+        </td></tr>
+        <tr><td>Recorded Checkups</td><td>{{ assessments|length }} assessment(s) in history</td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h3>Active Lifestyle State <span class="pill-btn ghost" style="float:right; padding:3px 10px; font-size:0.7rem;">HABIT TRACKER</span></h3>
+      <p class="card-sub">Your digital twin updates dynamically whenever you record a checkup.</p>
+      <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:16px;">
+        <span class="risk-badge LOW">{{ '✓ NON-SMOKER' if user.profile and user.profile.smoking_status == 'non_smoker' else 'SMOKER' }}</span>
+        <span class="risk-badge LOW">{{ '✓ ACTIVE' if user.profile and user.profile.physical_activity == 'active' else 'SEDENTARY' }}</span>
+        <span class="risk-badge MODERATE">SLEEP: {{ user.profile.sleep_hours or '—' }} HRS/NIGHT</span>
+      </div>
+      <div class="btn-row" style="justify-content:flex-start;">
+        <a href="{{ url_for('trajectory') }}" class="btn btn-outline">Explore Trajectory &rarr;</a>
+        <a href="{{ url_for('simulator') }}" class="btn btn-primary">Launch Simulator &rarr;</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Longitudinal Checkup Records <a href="{{ url_for('trajectory') }}" style="float:right; font-size:0.85rem; color:var(--accent-blue);">Interactive Timeline View &rarr;</a></h3>
+    <p class="card-sub">Immutable records linking full feature dictionaries and SHAP attributions.</p>
+    <table class="data-table">
+      <thead><tr><th>Assessment Date</th><th>Mode</th><th>Model Engine</th><th>Calibrated Score</th><th>Risk Category</th><th>Action</th></tr></thead>
+      <tbody>
+        {% for a in assessments %}
+        <tr>
+          <td>{{ a.timestamp.strftime('%b %d, %Y') }}</td>
+          <td><span class="risk-badge LOW" style="background:#eef2ff; color:#4338ca;">{{ a.mode|upper }}</span></td>
+          <td>HeartGuard-{{ 'Home' if a.mode=='home' else 'Clinical' }} (Calibrated Classifier)</td>
+          <td style="font-weight:600; color: {{ '#16a34a' if a.risk_category=='LOW' else '#d97706' if a.risk_category=='MODERATE' else '#dc2626' }};">{{ a.calibrated_score }}%</td>
+          <td><span class="risk-badge {{ a.risk_category }}">{{ a.risk_category }}</span></td>
+          <td><a href="{{ url_for('result', assessment_id=a.id) }}" class="pill-btn outline-blue">Full Report</a></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" style="text-align:center; color:var(--text-muted);">No assessments yet. <a href="{{ url_for('home_screening') }}">Start your first screening</a>.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

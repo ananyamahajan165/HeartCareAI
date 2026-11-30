@@ -1,0 +1,109 @@
+{
+  "winner": "Decision Tree",
+  "final_calibrated_metrics": {
+    "accuracy": 0.7225,
+    "precision": 0.7421,
+    "recall": 0.6734,
+    "specificity": 0.7706,
+    "f1": 0.7061,
+    "f2": 0.6861,
+    "roc_auc": 0.7839,
+    "brier": 0.1882
+  },
+  "all_models": {
+    "Logistic Regression": {
+      "accuracy": 0.7317,
+      "precision": 0.7595,
+      "recall": 0.67,
+      "specificity": 0.7921,
+      "f1": 0.712,
+      "f2": 0.6862,
+      "roc_auc": 0.7874,
+      "brier": 0.188
+    },
+    "Decision Tree": {
+      "accuracy": 0.7283,
+      "precision": 0.7318,
+      "recall": 0.7121,
+      "specificity": 0.7442,
+      "f1": 0.7218,
+      "f2": 0.716,
+      "roc_auc": 0.7885,
+      "brier": 0.1863
+    },
+    "Random Forest": {
+      "accuracy": 0.7258,
+      "precision": 0.7533,
+      "recall": 0.6633,
+      "specificity": 0.7871,
+      "f1": 0.7055,
+      "f2": 0.6795,
+      "roc_auc": 0.7857,
+      "brier": 0.1864
+    },
+    "Support Vector Machine": {
+      "accuracy": 0.7258,
+      "precision": 0.7413,
+      "recall": 0.6852,
+      "specificity": 0.7657,
+      "f1": 0.7122,
+      "f2": 0.6957,
+      "roc_auc": 0.7862,
+      "brier": 0.1875
+    },
+    "K-Nearest Neighbors": {
+      "accuracy": 0.7183,
+      "precision": 0.7471,
+      "recall": 0.6515,
+      "specificity": 0.7838,
+      "f1": 0.696,
+      "f2": 0.6686,
+      "roc_auc": 0.7681,
+      "brier": 0.1947
+    },
+    "HistGradientBoosting": {
+      "accuracy": 0.7133,
+      "precision": 0.724,
+      "recall": 0.6801,
+      "specificity": 0.7459,
+      "f1": 0.7014,
+      "f2": 0.6885,
+      "roc_auc": 0.7777,
+      "brier": 0.1921
+    }
+  },
+  "feature_cols": [
+    "age_years",
+    "gender",
+    "height",
+    "weight",
+    "bmi",
+    "ap_hi",
+    "ap_lo",
+    "cholesterol",
+    "gluc",
+    "smoke",
+    "alco",
+    "active"
+  ],
+  "friendly_names": {
+    "age_years": "Age",
+    "gender": "Biological sex",
+    "height": "Height",
+    "weight": "Weight",
+    "bmi": "Body Mass Index (BMI)",
+    "ap_hi": "Systolic blood pressure",
+    "ap_lo": "Diastolic blood pressure",
+    "cholesterol": "Cholesterol level (self-reported category)",
+    "gluc": "Glucose level (self-reported category)",
+    "smoke": "Smoking status",
+    "alco": "Alcohol intake",
+    "active": "Physical activity"
+  },
+  "dataset_info": {
+    "name": "Cardiovascular Disease Dataset (Kaggle/sulianova)",
+    "n_instances_raw": 70000,
+    "n_instances_after_cleaning": 68581,
+    "n_instances_used_for_training": 6000
+  }
+}
